@@ -28,6 +28,7 @@ export default function Sculpture({ paused = false, onLiveChange }: SculpturePro
 
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let disposed = false;
+    let nearScene = false;
     let release: (() => void) | undefined;
     let generation = 0;
     let showingLive = false;
@@ -45,7 +46,7 @@ export default function Sculpture({ paused = false, onLiveChange }: SculpturePro
       release = undefined;
       invalidate.current = null;
       displayLive(false);
-      if (disposed || motion.matches || !canvas || !poster) return;
+      if (disposed || !nearScene || motion.matches || !canvas || !poster) return;
 
       const { createMesh, vertexSource, fragmentSource } = await import("./sculpture-mesh");
       if (disposed || version !== generation) return;
@@ -133,8 +134,9 @@ export default function Sculpture({ paused = false, onLiveChange }: SculpturePro
       function paint(now: number) {
         frame = 0;
         if (!gl || !canvas || !poster || !inView || document.hidden) return;
-        const progress = Math.max(0, window.scrollY / Math.max(window.innerHeight, 1));
-        const target = Math.min(progress, 1.25) * 0.95 + Math.max(0, progress - 1.25) * 0.18;
+        const bounds = canvas.getBoundingClientRect();
+        const progress = (window.innerHeight - bounds.top) / (window.innerHeight + bounds.height);
+        const target = Math.max(0, Math.min(1, progress)) * 1.2;
         const elapsed = Math.min(now - lastTime, 64);
         if (!pausedRef.current) {
           const blend = 1 - Math.exp(-elapsed / 88);
@@ -207,8 +209,15 @@ export default function Sculpture({ paused = false, onLiveChange }: SculpturePro
     canvas.addEventListener("webglcontextlost", lost);
     canvas.addEventListener("webglcontextrestored", start);
     motion.addEventListener("change", start);
-    start();
+    const proximity = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      nearScene = true;
+      proximity.disconnect();
+      start();
+    }, { rootMargin: "240px" });
+    proximity.observe(canvas);
     return () => {
+      proximity.disconnect();
       disposed = true;
       release?.();
       invalidate.current = null;
@@ -220,7 +229,7 @@ export default function Sculpture({ paused = false, onLiveChange }: SculpturePro
 
   return (
     <div aria-hidden="true" style={{ width: "100%", height: "100%", position: "relative", pointerEvents: "none" }}>
-      <Image ref={stillRef} src={still} alt="" fill priority sizes="(max-width: 700px) 100vw, 60vw" style={{ objectFit: "contain" }} />
+      <Image ref={stillRef} src={still} alt="" fill sizes="(max-width: 700px) 70vw, 24rem" style={{ objectFit: "contain" }} />
       <canvas ref={canvasRef} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", visibility: "hidden" }} />
     </div>
   );

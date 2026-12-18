@@ -1,8 +1,14 @@
 import Image from "next/image";
-import { ArrowUpRight, Check, Plus } from "lucide-react";
+import type { CSSProperties } from "react";
+import { ArrowUpRight, Plus } from "lucide-react";
 import portrait from "../../public/team/chandhan-m.jpg";
 import ProjectGallery from "./ProjectGallery";
+import SculptureStage from "./SculptureStage";
+import foliage from "../assets/foliage.webp";
+import forum from "../assets/forum.webp";
+import payment from "../assets/payment.webp";
 import "./portfolio-sections.css";
+import "./projects.css";
 
 const projects = [
   {
@@ -27,7 +33,7 @@ const projects = [
     name: "Basic Banking System",
     category: "Personal banking",
     visual: "banking",
-    summary: "A web app for signing in, checking an account balance, transferring money, and reviewing transaction history.",
+    summary: "Sign in, check your balance, transfer money and review your transaction history.",
     stack: "JavaScript · Node.js · HTML · CSS",
     url: "https://github.com/chandu916/Banking_system",
     link: "View source",
@@ -64,51 +70,27 @@ const roles = [
   },
 ];
 
-function ProjectVisual({ kind }: { kind: (typeof projects)[number]["visual"] }) {
-  if (kind === "planty") {
-    return (
-      <div className="pf-art pf-plant" aria-hidden="true">
-        <div className="pf-foliage">
-          <i className="pf-leaf pf-leaf-back" />
-          <i className="pf-leaf pf-leaf-left" />
-          <i className="pf-leaf pf-leaf-right" />
-          <i className="pf-leaf pf-leaf-front" />
-        </div>
-        <span className="pf-art-signature">Planty</span>
-      </div>
-    );
-  }
-
-  if (kind === "questions") {
-    return (
-      <div className="pf-art pf-questions" aria-hidden="true">
-        <div className="pf-dialog pf-question-sheet">?</div>
-        <div className="pf-dialog pf-answer-sheet"><Check strokeWidth={2} /></div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="pf-art pf-banking" aria-hidden="true">
-      <div className="pf-payment pf-payment-back"><i /></div>
-      <div className="pf-payment pf-payment-front">
-        <div className="pf-payment-marks"><i /><i /></div>
-        <span>Account transfer</span><ArrowUpRight />
-      </div>
-    </div>
-  );
-}
+const artwork = { planty: foliage, questions: forum, banking: payment };
 
 export default function PortfolioSections() {
   return (
     <div className="pf-sections">
       <section id="projects" className="pf-work" aria-labelledby="pf-work-title">
         <span id="work" className="pf-anchor" aria-hidden="true" />
-        <div className="pf-wrap">
-          <ProjectGallery>
-            {projects.map((project) => (
-              <article className="pf-project" key={project.name} id={`project-${project.visual}`}>
-                <ProjectVisual kind={project.visual} />
+        <ProjectGallery>
+          {projects.map((project, index) => (
+            <article
+              className="pf-project"
+              key={project.name}
+              id={`project-${project.visual}`}
+              style={{ "--project-index": index } as CSSProperties}
+            >
+              <div className="pf-project-card">
+                <div className="pf-art">
+                  <div className="pf-visual-plane">
+                    <Image fill src={artwork[project.visual]} alt="" sizes="(max-width: 720px) 90vw, 50vw" draggable={false} />
+                  </div>
+                </div>
                 <div className="pf-description">
                   <p className="pf-caption">{project.category}</p>
                   <h3>{project.name}</h3>
@@ -116,34 +98,38 @@ export default function PortfolioSections() {
                   <p className="pf-stack">{project.stack}</p>
                   <a className="pf-link" href={project.url}>{project.link} <ArrowUpRight size={16} aria-hidden="true" /></a>
                 </div>
-              </article>
+              </div>
+            </article>
+          ))}
+        </ProjectGallery>
+        <div className="pf-studies pf-wrap" data-reveal="up">
+          <h3>Other projects</h3>
+          <div>
+            {studies.map(([name, description]) => (
+              <details key={name}>
+                <summary>{name}<Plus size={16} aria-hidden="true" /></summary>
+                <p>{description}</p>
+              </details>
             ))}
-          </ProjectGallery>
-          <div className="pf-studies" data-reveal="up">
-            <h3>Other projects</h3>
-            <div>
-              {studies.map(([name, description]) => (
-                <details key={name}>
-                  <summary>{name}<Plus size={16} aria-hidden="true" /></summary>
-                  <p>{description}</p>
-                </details>
-              ))}
-            </div>
           </div>
         </div>
       </section>
       <section id="experience" className="pf-experience" aria-labelledby="pf-experience-title">
-        <div className="pf-wrap pf-columns">
-          <h2 className="pf-display" id="pf-experience-title" data-reveal="left">Experience.</h2>
-          <div className="pf-timeline">
-            {roles.map((role) => (
-              <article key={role.title} data-reveal="right">
-                <p className="pf-caption">{role.dates}</p>
-                <h3>{role.title}</h3>
-                <p className="pf-company">{role.employer} <span>·</span> {role.place}</p>
-                <p>{role.detail}</p>
-              </article>
-            ))}
+        <div className="pf-career">
+          <div className="pf-systems-backdrop" aria-hidden="true" />
+          <div className="pf-wrap">
+            <h2 className="pf-display" id="pf-experience-title">Experience<em>.</em></h2>
+            <div className="pf-timeline">
+              {roles.map((role, index) => (
+                <article key={role.title} style={{ "--role-index": index } as CSSProperties}>
+                  <p className="pf-caption">{role.dates}</p>
+                  <h3>{role.title}</h3>
+                  <p className="pf-company">{role.employer} <span>·</span> {role.place}</p>
+                  <p>{role.detail}</p>
+                </article>
+              ))}
+            </div>
+            <div className="career-line" aria-hidden="true" />
           </div>
         </div>
       </section>
@@ -172,7 +158,7 @@ export default function PortfolioSections() {
               <h2 className="pf-display" id="pf-contact-title">Get in <em>touch.</em></h2>
               <a className="pf-email" href="mailto:cchandhan021@gmail.com">cchandhan021@gmail.com <ArrowUpRight aria-hidden="true" /></a>
             </div>
-            <div className="contact-sculpture-slot" aria-hidden="true" />
+            <div className="pf-contact-sculpture"><SculptureStage /></div>
           </div>
           <div className="pf-footer">
             <span>Chandhan Madapakula</span>

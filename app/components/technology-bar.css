@@ -1,0 +1,101 @@
+.tech-roll {
+  display: flex;
+  align-items: center;
+  gap: clamp(.5rem, 1.5vw, 1.5rem);
+  padding-inline: var(--gutter, 5vw);
+  min-height: 4rem;
+  background: #0d1424;
+  color: #dee8ff;
+  border-block: 1px solid rgb(180 204 255 / 18%);
+}
+
+.tech-roll-window {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  container-type: inline-size;
+  mask-image: linear-gradient(to right, transparent, #000 1.5rem, #000 calc(100% - 1.5rem), transparent);
+}
+
+.tech-roll-track {
+  display: flex;
+  width: max-content;
+  animation: technology-roll 40s linear infinite;
+}
+
+.tech-roll-track ul {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  min-width: 100cqw;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tech-roll-track li {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  padding: .65rem clamp(1rem, 2.7vw, 3rem);
+  white-space: nowrap;
+  font-size: .86rem;
+  font-weight: 500;
+}
+
+.tech-roll-track li svg {
+  height: 1.25rem;
+  width: 1.25rem;
+  color: var(--accent);
+}
+
+.tech-roll-toggle {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 44px;
+  height: 44px;
+  color: #c6d6ff;
+  border-radius: 50%;
+}
+
+.tech-roll-toggle input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.tech-roll-toggle:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.tech-roll-toggle svg:last-child,
+.tech-roll-toggle:has(input:checked) svg:first-of-type {
+  display: none;
+}
+
+.tech-roll-toggle:has(input:checked) svg:last-child {
+  display: block;
+}
+
+.tech-roll:has(input:checked) .tech-roll-track {
+  animation-play-state: paused;
+}
+
+@keyframes technology-roll {
+  to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce), print {
+  .tech-roll { padding-block: .6rem; }
+  .tech-roll-window { mask-image: none; }
+  .tech-roll-track { width: 100%; animation: none; }
+  .tech-roll-track ul { flex-wrap: wrap; justify-content: center; min-width: 0; width: 100%; }
+  .tech-roll-track li { padding: .4rem .8rem; }
+  .tech-roll-track ul[aria-hidden="true"], .tech-roll-toggle { display: none; }
+}
